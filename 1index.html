@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mitra Store – Download Apps</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Noto+Sans+Kannada:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0a10;--panel:#15131d;--panel2:#1d1a28;--line:#2a2638;--text:#f4f1ea;--mute:#9b96ab;--gold:#e6b84c;--gold2:#ffdc8a;--green:#3ddc84;--r:20px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans','Noto Sans Kannada',system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:env(safe-area-inset-bottom,0)}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(900px 500px at 85% -10%,#e6b84c22,transparent 60%),radial-gradient(700px 500px at -10% 30%,#6a4cff1f,transparent 60%);pointer-events:none;z-index:-1}
+header{position:sticky;top:0;z-index:20;background:#0b0a10cc;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top,0)) 16px 12px}
+.bar{max-width:1100px;margin:auto;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;white-space:nowrap}
+.logo i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;color:#2a1c00;font-style:normal;font-size:18px}
+.search{flex:1;position:relative}
+.search input{width:100%;height:42px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 16px 0 42px;font:inherit;font-size:14px;outline:0}
+.search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e6b84c26}
+.search:before{content:"🔍";position:absolute;left:15px;top:10px;font-size:15px;opacity:.7}
+main{max-width:1100px;margin:auto;padding:18px 16px 60px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:transparent;color:var(--mute);padding:9px 16px;border-radius:999px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#2a1c00}
+.hero{margin:18px 0 8px;border-radius:28px;padding:28px 24px;position:relative;overflow:hidden;background:linear-gradient(120deg,#2a1d05,#4a3210 45%,#1b1530);border:1px solid #e6b84c44;display:flex;align-items:center;gap:20px;min-height:210px}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#ffdc8a55,transparent 65%)}
+.hero .ic{width:110px;height:110px;border-radius:28px;flex:none;display:grid;place-items:center;font-size:56px;box-shadow:0 20px 50px #0008,inset 0 2px 0 #ffffff55;z-index:1}
+.hero h1{font-size:clamp(22px,4.4vw,36px);line-height:1.15;font-weight:800;z-index:1}
+.hero p{color:#e9dcc0;font-size:14px;margin:8px 0 16px;max-width:430px;z-index:1}
+.hero .meta{z-index:1;position:relative}
+h2{font-size:19px;font-weight:800;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;transition:.2s}
+.card:hover{background:var(--panel2);border-color:#e6b84c66;transform:translateY(-2px)}
+.ic{width:68px;height:68px;border-radius:18px;flex:none;display:grid;place-items:center;font-size:34px;box-shadow:inset 0 2px 0 #ffffff40,0 8px 20px #0006}
+.card .t{flex:1;min-width:0}
+.card b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card small{color:var(--mute);font-size:12px;display:block;margin-top:3px}
+.rate{color:var(--gold);font-size:12px;font-weight:600;margin-top:5px}
+.btn{border:0;border-radius:999px;padding:10px 20px;background:var(--green);color:#052e16;font:800 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;position:relative;overflow:hidden;min-width:96px;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.big{padding:14px 34px;font-size:15px;min-width:180px}
+.btn .p{position:absolute;inset:0;background:#ffffff55;transform:scaleX(0);transform-origin:left}
+.btn span{position:relative}
+.btn.done{background:#fff;color:#052e16}
+.empty{color:var(--mute);padding:40px 0;text-align:center;display:none}
+/* detail sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:#000a;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px)}
+.sheet.open{display:flex}
+.pane{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:var(--panel);border-radius:28px 28px 0 0;border:1px solid var(--line);padding:22px 20px calc(28px + env(safe-area-inset-bottom,0));animation:up .3s ease}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.x{float:right;width:36px;height:36px;border-radius:50%;border:0;background:var(--panel2);color:var(--text);font-size:16px;cursor:pointer}
+.top{display:flex;gap:18px;align-items:center}
+.top .ic{width:96px;height:96px;font-size:48px;border-radius:24px}
+.top h3{font-size:22px;font-weight:800}
+.top p{color:var(--gold);font-size:13px;font-weight:600;margin-top:4px}
+.stats{display:flex;justify-content:space-around;margin:20px 0;padding:14px 0;border-block:1px solid var(--line);text-align:center}
+.stats b{display:block;font-size:15px}.stats small{color:var(--mute);font-size:11px}
+.shots{display:flex;gap:10px;overflow-x:auto;margin:16px 0;padding-bottom:6px}
+.shot{flex:none;width:140px;height:250px;border-radius:18px;border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:12px;font-size:12px;color:#ffffffcc;font-weight:600}
+.pane p.d{color:#cfcadb;font-size:14px;line-height:1.65;margin:8px 0}
+.note{margin-top:14px;font-size:12px;color:var(--mute);background:var(--panel2);padding:12px;border-radius:12px;line-height:1.5}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:30px 16px 50px}
+@media(max-width:560px){.hero{flex-direction:column;align-items:flex-start;padding:22px 18px}.hero .ic{width:76px;height:76px;font-size:38px;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== ANIMATIONS ===== */
+:root{--ios:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.5,.64,1)}
+@keyframes rise{from{opacity:0;transform:translateY(34px) scale(.92)}}
+@keyframes drop{from{transform:translateY(-100%)}}
+@keyframes pop{40%{transform:scale(1.16)}}
+@keyframes ping{from{box-shadow:0 0 0 0 #3ddc84aa}to{box-shadow:0 0 0 20px #3ddc8400}}
+@keyframes float{50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes sweep{from{transform:translateX(-150px) skewX(-20deg)}to{transform:translateX(1300px) skewX(-20deg)}}
+@keyframes glow{50%{opacity:.55;transform:scale(1.25)}}
+header{animation:drop .8s var(--ios) backwards}
+.logo i{animation:pop .9s var(--spring) .6s backwards}
+.hero{animation:rise 1s var(--spring) .15s backwards;will-change:transform}
+.hero:after{animation:glow 6s ease-in-out infinite}
+.hero:before{content:"";position:absolute;top:0;bottom:0;left:0;width:90px;background:linear-gradient(90deg,transparent,#ffffff2a,transparent);animation:sweep 5s 1.5s ease-in-out infinite}
+.hero .ic{animation:float 5s ease-in-out infinite;cursor:pointer}
+.hero h1,.hero p,.hero .btn{animation:rise .8s var(--spring) backwards}
+.hero h1{animation-delay:.45s}.hero p{animation-delay:.55s}.hero .btn{animation-delay:.65s}
+.card{animation:rise .75s var(--spring) backwards;animation-delay:calc(var(--i)*70ms + 350ms);transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--spring),background .25s,border-color .25s}
+.card:hover{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px) scale(1.02)}
+.card:active{transform:scale(.95);transition-duration:.15s}
+.grid.still .card{animation:none}
+.chips{position:relative;padding-bottom:0}
+.pill{position:absolute;top:0;left:0;border-radius:999px;background:var(--gold);box-shadow:0 6px 20px #e6b84c55;transition:transform .55s var(--spring),width .55s var(--spring)}
+.chip{position:relative;z-index:1;transition:color .3s,transform .3s var(--spring)}
+.chip.on{background:transparent;border-color:transparent;color:#2a1c00}
+.chip:active{transform:scale(.9)}
+.btn{--h:38px;height:var(--h);width:96px;min-width:0;padding:0;display:grid;place-items:center;transition:width .55s var(--spring),transform .25s var(--spring),background .3s,color .3s}
+.btn.big{--h:48px;width:190px;min-width:0}
+.btn.big.full{width:100%}
+.btn .p{display:none}
+.btn span{white-space:nowrap;transition:opacity .2s}
+.btn:active{transform:scale(.9)}
+.ring{position:absolute;inset:0;margin:auto;width:calc(var(--h) - 10px);height:calc(var(--h) - 10px);opacity:0;transform:rotate(-90deg) scale(.4);transition:opacity .3s,transform .5s var(--spring)}
+.ring circle{fill:none;stroke-width:3.5}
+.ring .rb{stroke:#ffffff26}
+.ring .rf{stroke:var(--green);stroke-linecap:round;stroke-dasharray:94.25;stroke-dashoffset:94.25;transition:stroke-dashoffset .14s linear}
+.btn.busy{width:var(--h)!important;background:var(--panel2)}
+.btn.busy span{opacity:0}
+.btn.busy .ring{opacity:1;transform:rotate(-90deg) scale(1)}
+.btn.done{animation:pop .55s var(--spring),ping .9s ease-out}
+.sheet{display:flex;visibility:hidden;opacity:0;transition:opacity .45s var(--ios),visibility 0s .6s}
+.sheet.open{visibility:visible;opacity:1;transition:opacity .45s var(--ios),visibility 0s}
+.pane{animation:none;transform:translateY(105%);transition:transform .65s var(--ios)}
+.sheet.open .pane{transform:none}
+.sheet.open .pane>:not(.top):not(.grab){animation:rise .7s var(--spring) backwards;animation-delay:calc(var(--k)*60ms + 250ms)}
+.shot{scroll-snap-align:start;animation:rise .7s var(--spring) backwards;animation-delay:calc(var(--n)*110ms + 600ms)}
+.shots{scroll-snap-type:x mandatory}
+.grab{width:46px;height:5px;border-radius:9px;background:#ffffff38;margin:-8px auto 16px;touch-action:none;cursor:grab}
+.top{touch-action:none}
+.sheet.open .top h3,.sheet.open .top p{animation:rise .7s var(--spring) .35s backwards}
+
+.addb{width:42px;height:42px;border-radius:50%;border:0;flex:none;background:var(--gold);color:#2a1c00;font:800 22px/1 inherit;cursor:pointer;transition:transform .35s var(--spring)}
+.addb:active{transform:scale(.85) rotate(90deg)}
+.ic{overflow:hidden}.ic img{width:100%;height:100%;object-fit:cover;display:block}
+.ltr{font-weight:800;color:#fff;text-shadow:0 2px 10px #0006}
+.pane label{display:block;font-size:12px;color:var(--mute);font-weight:600;margin:0 0 12px}
+.pane input,.pane select,.pane textarea{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;outline:0}
+.pane input:focus,.pane textarea:focus,.pane select:focus{border-color:var(--gold)}
+.rm{margin-top:14px;background:none;border:1px solid #f8717166;color:#f87171;border-radius:999px;padding:10px 18px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));z-index:99;background:#fff;color:#111;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:700;transform:translate(-50%,160%);transition:transform .55s var(--spring);max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.addb{display:grid;place-items:center;font-size:18px}.addb.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+#admb{display:none}#admb.on{display:grid}
+.code{font:800 26px monospace;letter-spacing:4px;text-align:center;background:var(--panel2);padding:14px;border-radius:14px;margin:10px 0;user-select:all}
+.st{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;margin-top:5px}
+.st.pending{background:#f59e0b22;color:#fbbf24}.st.approved{background:#3ddc8422;color:var(--green)}.st.rejected{background:#f8717122;color:#f87171}
+.rv{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.rv .ic{width:52px;height:52px;font-size:26px;border-radius:14px}.rv .t{flex:1;min-width:0}.rv b{display:block;font-size:14px}.rv small{display:block;color:var(--mute);font-size:12px;margin-top:2px;word-break:break-word}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts button{border:0;border-radius:999px;padding:8px 14px;font:700 12px inherit;font-family:inherit;cursor:pointer}
+.lk{color:var(--gold);font-size:12px;display:inline-block;margin-top:3px}
+.tabs .chip.on{background:var(--gold);border-color:var(--gold);color:#2a1c00}
+@media(max-width:560px){.logo span{display:none}.addb{width:38px;height:38px}.bar{gap:8px}}
+#profb{position:relative}#profb[data-n]:not([data-n="0"]):after{content:attr(data-n);position:absolute;top:-4px;right:-4px;background:#f87171;color:#fff;font-size:10px;font-weight:800;border-radius:999px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="addb sec" id="profb" data-mine aria-label="Profile">👤</button>
+<div class="logo"><i>M</i><span>Mitra Store</span></div>
+<div class="search"><input id="q" placeholder="Search apps" aria-label="Search apps"></div>
+<button class="addb" data-add aria-label="Upload your app">⬆</button><button class="addb sec" id="admb" data-review aria-label="Review apps">🛡</button></div></header>
+<main>
+<div class="chips" id="chips"></div>
+<section class="hero" id="hero"></section>
+<h2 id="lh">All apps</h2>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty">No app found. Try another name.</div>
+</main>
+<footer>© Mitra Store · Made in Davangere</footer>
+
+<div class="toast" id="toast"></div>
+<div class="sheet" id="sheet"><div class="pane" id="pane"></div></div>
+
+<script>
+/* ====== HOW IT WORKS ======
+ Anyone can upload an app (button at the top). It stays "In review" until you approve it.
+ Only approved apps are shown to visitors. Developers see the review status in "My uploads".
+ You review apps by opening your website link with #admin at the end and logging in.
+ Paste your Supabase details into SB below. */
+const fmt=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+let APPS=[];
+let ADMIN=false;try{ADMIN=location.hash=="#admin"||localStorage.getItem("vs_admin")=="1";if(ADMIN)localStorage.setItem("vs_admin","1")}catch(e){}
+if(ADMIN)document.querySelector("#admb").classList.add("on");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function norm(a){const nm=String(a.name||"App").slice(0,60),raw=String(a.desc||"").slice(0,600);
+ a.id=String(a.id||"").replace(/[^\w-]/g,"");a.ltr=esc([...nm][0]);a.name=esc(nm);a.dev=esc(String(a.dev||"").slice(0,60));a.en="";a.desc=esc(raw);a.short=esc(raw.slice(0,60))||"Android app";
+ a.price=Math.max(0,parseInt(a.price)||0);a.upi=/^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$/.test(a.upi||"")?a.upi:"";a.upi_name=String(a.upi_name||"").slice(0,40);a.cat=CATS.includes(a.cat)?a.cat:"Tools";a.ver=esc(String(a.ver||"1.0").slice(0,12));
+ if(!/^(data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(a.iconUrl||""))a.iconUrl="";
+ if(!/^https:\/\//.test(a.apk||""))a.apk="";
+ if(!a.c){let h=0;for(const ch of nm)h=(h*31+ch.charCodeAt(0))>>>0;const x=h%360;a.c=[`hsl(${x} 70% 42%)`,`hsl(${(x+40)%360} 80% 60%)`]}return a}
+const ico=a=>a.iconUrl?`<img src="${esc(a.iconUrl)}" alt="">`:`<span class="ltr">${a.ltr}</span>`;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),4500)}
+const SB={url:"https://zgvuqifgymlummtyvwpp.supabase.co",key:"sb_publishable_6GIRdaAd_H0S-A_QGYZ8ag__xW9CmXB"};   /* paste your Supabase Project URL and anon public key here */
+const UPI={id:"",name:"Mitra Store"};   /* put your UPI ID here, for example yourname@okbank */
+const ok=()=>SB.url&&SB.key;
+const tok=()=>{try{return localStorage.getItem("vs_tok")||""}catch(e){return""}};
+const setTok=j=>{try{localStorage.setItem("vs_tok",j.access_token);localStorage.setItem("vs_ref",j.refresh_token)}catch(e){}};
+async function refresh(){try{const rt=localStorage.getItem("vs_ref");if(!rt)return false;const r=await fetch(SB.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:rt})});if(!r.ok)return false;setTok(await r.json());return true}catch(e){return false}}
+async function api(path,o={},adm=false,retry=true){
+ const r=await fetch(SB.url+path,{...o,headers:{apikey:SB.key,...(adm&&tok()?{Authorization:"Bearer "+tok()}:{}),...(o.headers||{})}});
+ if(r.status==401&&adm&&retry&&await refresh())return api(path,o,adm,false);
+ if(!r.ok){let m=r.status;try{const j=await r.json();m=j.message||j.msg||m}catch(e){}throw new Error(m)}
+ const t=await r.text();return t?JSON.parse(t):null}
+const pub=p=>`${SB.url}/storage/v1/object/public/apks/${p}`;
+const up=(path,file,cb)=>new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open("POST",`${SB.url}/storage/v1/object/apks/${path}`);
+ x.setRequestHeader("apikey",SB.key);x.setRequestHeader("Content-Type","application/vnd.android.package-archive");
+ x.upload.onprogress=e=>cb&&e.lengthComputable&&cb(e.loaded/e.total);x.onload=()=>x.status<300?res():rej(new Error(x.responseText||x.status));x.onerror=()=>rej(new Error("Network error"));x.send(file)});
+async function load(){
+ if(!ok()){toast("Supabase is not set up yet. Paste your Supabase details in index.html");render();hero();return}
+ try{let rows;try{rows=await api("/rest/v1/apps?select=id,name,cat,ver,descr,size,fname,apk,icon,dev,t,price,upi,upi_name&status=eq.approved&order=t.desc")}catch(e){rows=await api("/rest/v1/apps?select=id,name,cat,ver,descr,size,fname,apk,icon,dev,t&status=eq.approved&order=t.desc")}
+  APPS=rows.map(r=>norm({...r,desc:r.descr,iconUrl:r.icon||"",size:r.size?fmt(+r.size):""}))}
+ catch(e){toast("Could not load apps: "+e.message)}
+ $("#grid").classList.add("still");render();hero();badge()}
+const square=f=>new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=192;const x=c.getContext("2d"),m=Math.min(i.width,i.height);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,192,192);c.toBlob(res,"image/png")};i.onerror=()=>res(null);i.src=URL.createObjectURL(f)});
+const url64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const sheet=P=>{[...P.children].forEach((e,i)=>e.style.setProperty("--k",i));P.scrollTop=0;$("#sheet").classList.add("open")};
+const HD='<div class="grab"></div><button class="x" data-close>✕</button>';
+const codes=()=>{try{return JSON.parse(localStorage.getItem("vs_mine")||"[]")}catch(e){return[]}};
+const setCodes=a=>{try{localStorage.setItem("vs_mine",JSON.stringify([...new Set(a)]))}catch(e){}};
+const ST={pending:"In review",approved:"Live on store",rejected:"Not approved"};
+function form(){const P=$("#pane");
+ P.innerHTML=HD+`<h2 style="margin-top:0">Upload your app</h2>
+ <label>App name<input id="f_name" maxlength="60"></label>
+ <label>Developer name<input id="f_dev" maxlength="60"></label>
+ <label>Your email or phone (only the store owner can see it)<input id="f_ct" maxlength="80" autocapitalize="off"></label>
+ <label>Category<select id="f_cat">${CATS.slice(1).map(c=>`<option>${c}</option>`).join("")}</select></label>
+ <label>Version<input id="f_ver" value="1.0" maxlength="12"></label>
+ <label>About the app<textarea id="f_desc" rows="3" maxlength="600"></textarea></label>
+ <label>App icon (PNG or JPG)<input id="f_icon" type="file" accept="image/*"></label>
+ <label>APK file (up to 50 MB)<input id="f_apk" type="file" accept=".apk,application/vnd.android.package-archive"></label>
+ <button class="btn big full" data-save><span>Submit for review</span></button>
+ <div class="note">Every app is checked by the store owner before it appears. After you submit, you get a code to track the review status in “My uploads”. Upload only apps you own and that are safe.</div>`;sheet(P)}
+async function save(){const g=i=>$("#"+i).value.trim(),n=g("f_name"),dv=g("f_dev"),ct=g("f_ct"),A=$("#f_apk").files[0],I=$("#f_icon").files[0];
+ if(!ok())return toast("Supabase is not set up yet");
+ if(!n||!dv||!ct)return toast("Fill app name, developer name and contact");
+ if(!A||!/\.apk$/i.test(A.name))return toast("Choose an APK file");
+ if(A.size>52428800)return toast("The APK is bigger than 50 MB");
+ const sp=document.querySelector("[data-save] span");sp.textContent="Uploading…";
+ try{const id="a"+Date.now()+Math.random().toString(36).slice(2,6),code=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join(""),path=`${id}/${A.name.replace(/[^\w.\-]/g,"_")}`;
+  await up(path,A,p=>{sp.textContent=Math.round(p*100)+"%"});
+  let icon="";if(I){const ib=await square(I);if(ib)icon=await url64(ib)}
+  await api("/rest/v1/apps",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({id,name:n,dev:dv,contact:ct,cat:g("f_cat"),ver:g("f_ver")||"1.0",descr:g("f_desc"),size:A.size,fname:A.name,apk:pub(path)+"?download="+encodeURIComponent(A.name),icon,status:"pending",code,t:Date.now()})});
+  setCodes([...codes(),code]);
+  $("#pane").innerHTML=HD+`<h2 style="margin-top:0">Submitted ✓</h2><span class="st pending">In review</span><p class="d" style="margin-top:12px">The store owner will check your app. When it is approved, it appears on the store. Save this code to track your app on any device:</p><div class="code">${code}</div><button class="btn big full" data-mine><span>See my uploads</span></button>`;sheet($("#pane"))}
+ catch(e){sp.textContent="Submit for review";toast("Failed: "+e.message)}}
+const buys=()=>{try{return JSON.parse(localStorage.getItem("vs_buys")||"{}")}catch(e){return{}}};
+const setBuy=(id,c)=>{try{const b=buys();b[id]=c;localStorage.setItem("vs_buys",JSON.stringify(b))}catch(e){}};
+const gen=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");
+const upiLink=a=>`upi://pay?pa=${encodeURIComponent(a.upi||UPI.id)}&pn=${encodeURIComponent(a.upi_name||UPI.name)}&am=${a.price}&cu=INR&tn=${encodeURIComponent("Mitra Store app")}`;
+let PA=null;
+async function buy(id){const a=APPS.find(x=>x.id==id);if(!a)return;PA=a;
+ if(!(a.upi||UPI.id))return toast("Payments are not set up for this app");
+ const code=buys()[id];
+ if(code){try{const r=await api("/rest/v1/rpc/my_purchase",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_codes:[code]})});const p=(r||[])[0];
+   if(p&&p.status=="approved")return getPaid(a,code);
+   if(p&&p.status=="pending")return payWait(a,code);
+   if(p&&p.status=="rejected")return payForm(a,p.note)}catch(e){return toast("Could not check payment: "+e.message)}}
+ payForm(a)}
+function payForm(a,note){const P=$("#pane");
+ P.innerHTML=HD+`<h2 style="margin-top:0">Buy ${a.name}</h2><p class="d">Price: <b>₹${a.price}</b> · Seller: ${a.dev||"Mitra Store"}</p>
+ ${note?`<div class="note" style="color:#f87171">Your last payment was not confirmed: ${esc(note)}</div>`:""}
+ <h2>1. Pay</h2><button class="btn big full" data-upi><span>Pay ₹${a.price} with UPI app</span></button>
+ <p class="d" style="text-align:center;margin-top:12px">or scan with any UPI app<br><img alt="UPI QR code" width="170" height="170" style="border-radius:14px;background:#fff;padding:8px;margin:8px 0" src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${encodeURIComponent(upiLink(a))}"><br>UPI ID: <b>${esc(a.upi||UPI.id)}</b> <button class="chip" data-copy style="padding:5px 10px">Copy</button></p>
+ <h2>2. Tell us you paid</h2>
+ <label>Your name<input id="p_name" maxlength="60"></label>
+ <label>Your phone number<input id="p_phone" type="tel" maxlength="15"></label>
+ <label>UPI transaction ID (UTR)<input id="p_utr" maxlength="24" autocapitalize="characters"></label>
+ <button class="btn big full" data-paid><span>I have paid</span></button>
+ <div class="note">The seller checks your payment, usually within a few hours. After it is confirmed, tap the price button again and the download starts.</div>`;sheet(P)}
+async function paid(){const a=PA,g=i=>$("#"+i).value.trim(),nm=g("p_name"),ph=g("p_phone").replace(/\D/g,"").slice(-10),u=g("p_utr").toUpperCase();
+ if(!nm||ph.length!=10||!/^[A-Z0-9]{8,24}$/.test(u))return toast("Fill your name, 10-digit phone and the transaction ID");
+ const sp=document.querySelector("[data-paid] span");sp.textContent="Sending…";
+ try{const id="p"+Date.now()+Math.random().toString(36).slice(2,6),code=gen();
+  await api("/rest/v1/purchases",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({id,app_id:a.id,buyer:nm,phone:ph,utr:u,code,status:"pending",t:Date.now()})});
+  setBuy(a.id,code);payWait(a,code)}
+ catch(e){sp.textContent="I have paid";toast("Failed: "+e.message)}}
+function payWait(a,code){const P=$("#pane");
+ P.innerHTML=HD+`<h2 style="margin-top:0">We are checking your payment</h2><span class="st pending">Waiting for confirmation</span><p class="d" style="margin-top:12px">Payment for <b>${a.name}</b> is being checked. When it is confirmed, tap the button below to download.</p><div class="code">${esc(code)}</div><p class="d">Keep this code. It is your proof of purchase.</p><button class="btn big full" data-buy="${esc(a.id)}"><span>Check status</span></button>`;sheet(P)}
+async function getPaid(a,code){try{const u=await api("/rest/v1/rpc/get_paid_link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_code:code})});
+ if(!u||!/^https:\/\//.test(u))return toast("File not available. Contact the store.");
+ const l=document.createElement("a");l.href=u;l.download="";document.body.appendChild(l);l.click();l.remove();
+ $("#pane").innerHTML=HD+`<h2 style="margin-top:0">Payment confirmed ✓</h2><p class="d">Your download for <b>${a.name}</b> has started. If it did not, tap below.</p><a class="btn big full" href="${esc(u)}" style="text-decoration:none"><span>Download again</span></a>`;sheet($("#pane"))}
+ catch(e){toast("Failed: "+e.message)}}
+const myUpi=()=>{try{return JSON.parse(localStorage.getItem("vs_upi")||"{}")}catch(e){return{}}};
+const validUpi=v=>/^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$/.test(v);
+const rpc=(n,b)=>api("/rest/v1/rpc/"+n,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+async function badge(){const c=codes(),b=$("#profb");if(!c.length||!b)return;try{const r=await rpc("dev_sales",{p_codes:c});b.dataset.n=r.filter(x=>x.status=="pending").length}catch(e){}}
+function saveUpi(){const id=$("#s_upi").value.trim();if(id&&!validUpi(id))return toast("Enter a valid UPI ID, like yourname@okbank");
+ try{localStorage.setItem("vs_upi",JSON.stringify({id,name:$("#s_nm").value.trim()}))}catch(e){}toast("Settings saved")}
+async function mine(){const P=$("#pane"),u=myUpi();
+ P.innerHTML=HD+`<h2 style="margin-top:0">My profile</h2>
+ <h2 style="font-size:15px;margin-top:4px">Settings</h2>
+ <label>Your UPI ID (to receive money for your paid apps)<input id="s_upi" value="${esc(u.id||"")}" placeholder="yourname@okbank" autocapitalize="off"></label>
+ <label>Name shown in the UPI app (optional)<input id="s_nm" maxlength="40" value="${esc(u.name||"")}"></label>
+ <button class="btn big full" data-saveupi><span>Save settings</span></button>
+ <h2>Sales</h2><button class="btn big full" data-sales style="background:var(--panel2);color:var(--text)"><span>Payments from buyers</span></button>
+ <h2>My uploads</h2><div id="ml" class="d">Loading…</div>
+ <label style="margin-top:18px">Have a code from another device?<input id="m_code" autocapitalize="off"></label>
+ <button class="btn big full" data-addcode><span>Add code</span></button>`;sheet(P);
+ const c=codes();if(!c.length){$("#ml").textContent="You have not uploaded any app on this device yet. Tap ⬆ to upload your first app.";return}
+ try{const rows=await rpc("my_apps",{codes:c});
+  $("#ml").innerHTML=rows.length?rows.map(r=>{const a=norm({...r,iconUrl:r.icon,desc:""}),us=r.upd_status,paid=+r.price>0;MY[r.code]=r;
+   return `<div class="rv"><div class="ic" style="${grad(a)}">${ico(a)}</div><div class="t"><b>${a.name}</b><small>v${a.ver}${paid?" · Paid ₹"+(+r.price):""}</small><span class="st ${esc(r.status)}">${esc(ST[r.status]||r.status)}</span>${r.status=="rejected"&&r.note?`<small>Reason: ${esc(r.note)}</small>`:""}
+   ${us=="pending"?`<small>⏳ Update v${esc(r.upd_ver)} is in review. The current version stays live.</small>`:""}${us=="rejected"?`<small style="color:#f87171">Update not approved: ${esc(r.upd_note||"")}</small>`:""}
+   ${r.status=="approved"?`<div class="acts">${us!="pending"?`<button style="background:var(--gold);color:#2a1c00" data-upd="${esc(r.code)}">⬆ Update app</button>`:""}<button style="background:var(--panel2);color:var(--text)" data-price="${esc(r.code)}">${paid?"Edit price":"Make paid"}</button></div>`:""}</div></div>`}).join(""):"No apps found for your codes."}
+ catch(e){$("#ml").textContent="Could not load: "+e.message}}
+function priceForm(code){const r=MY[code];if(!r)return;const P=$("#pane"),paid=+r.price>0,u=myUpi();
+ P.innerHTML=HD+`<h2 style="margin-top:0">${paid?"Price and UPI":"Make paid"}: ${esc(r.name)}</h2>
+ <p class="d">Buyers pay you directly by UPI. You check your UPI app and confirm each payment under “Sales” in your profile. After you confirm, the buyer can download.</p>
+ <label>Price in ₹ (1 to 100${paid?", or 0 to make free again":""})<input id="k_price" type="number" min="${paid?0:1}" max="100" value="${paid?+r.price:""}"></label>
+ <label>Your UPI ID<input id="k_upi" value="${esc(r.upi||u.id||"")}" placeholder="yourname@okbank" autocapitalize="off"></label>
+ <label>Name shown in the UPI app (optional)<input id="k_nm" maxlength="40" value="${esc(r.upi_name||u.name||"")}"></label>
+ <label>APK file<input id="k_apk" type="file" accept=".apk,application/vnd.android.package-archive"></label>
+ <div class="note">${paid?"Choose the APK file only when you set the price to 0 to make the app free again.":"Choose your APK file again. The paid file gets a secret link, so only buyers you confirm can download it. Anyone who saved the old free link can still use it."}</div>
+ <button class="btn big full" data-pricego="${esc(code)}"><span>Save</span></button>`;sheet(P)}
+async function priceGo(code){const r=MY[code];if(!r)return;const paid=+r.price>0,price=parseInt($("#k_price").value)||0,upi=$("#k_upi").value.trim(),nm=$("#k_nm").value.trim(),A=$("#k_apk").files[0];
+ if(!paid&&price<1)return toast("Enter a price above 0");
+ if(price>100)return toast("Price can be at most ₹100");
+ if(price>0&&!validUpi(upi))return toast("Enter a valid UPI ID, like yourname@okbank");
+ const needFile=(!paid&&price>0)||(paid&&price==0);
+ if(needFile&&(!A||!/\.apk$/i.test(A.name)))return toast("Choose your APK file");
+ if(A&&A.size>52428800)return toast("The APK is bigger than 50 MB");
+ const sp=document.querySelector("[data-pricego] span");sp.textContent="Saving…";
+ try{let url="";
+  if(needFile){const path=(price>0?gen()+gen()+gen():"v"+Date.now())+"/"+A.name.replace(/[^\w.\-]/g,"_");
+   await up(path,A,p=>{sp.textContent=Math.round(p*100)+"%"});url=pub(path)+"?download="+encodeURIComponent(A.name)}
+  if(!paid)await rpc("make_paid",{p_code:code,p_price:price,p_upi:upi,p_upi_name:nm,p_apk:url,p_size:A.size,p_fname:A.name});
+  else if(price>0)await rpc("set_price",{p_code:code,p_price:price,p_upi:upi,p_upi_name:nm});
+  else await rpc("make_free",{p_code:code,p_apk:url,p_size:A.size,p_fname:A.name});
+  toast("Saved");load();mine()}
+ catch(e){sp.textContent="Save";toast("Failed: "+e.message)}}
+async function sales(){const P=$("#pane");
+ P.innerHTML=HD+`<h2 style="margin-top:0">Payments from buyers</h2><p class="d">Check each payment in your UPI app (amount and transaction ID). Then tap Confirm. The buyer then gets the download.</p><div id="sl" class="d">Loading…</div>`;sheet(P);
+ try{const rows=(await rpc("dev_sales",{p_codes:codes()})).sort((a,b)=>(a.status=="pending"?0:1)-(b.status=="pending"?0:1)||b.t-a.t);
+  $("#sl").innerHTML=rows.length?rows.map(p=>`<div class="rv"><div class="t"><b>${esc(p.app_name)} · ₹${+p.price}</b><small>${esc(p.buyer)} · <a class="lk" href="tel:${esc(p.phone)}">${esc(p.phone)}</a></small><small>UPI transaction ID: <b>${esc(p.utr)}</b></small><small>${new Date(+p.t).toLocaleString()}</small>
+   <span class="st ${esc(p.status)}">${p.status=="pending"?"Waiting for you":p.status=="approved"?"Confirmed":"Not received"}</span>
+   <div class="acts">${p.status!="approved"?`<button style="background:var(--green);color:#052e16" data-sact="approved" data-pid="${esc(p.pid)}" data-code="${esc(p.code)}">Confirm payment</button>`:""}${p.status=="pending"?`<button style="background:none;border:1px solid #f87171;color:#f87171" data-sact="rejected" data-pid="${esc(p.pid)}" data-code="${esc(p.code)}">Not received</button>`:""}</div></div></div>`).join(""):"No payments yet."}
+ catch(e){$("#sl").textContent="Could not load: "+e.message}}
+async function sact(st,pid,code){let note="";
+ if(st=="approved"){if(!confirm("Did you receive this payment in your UPI app? The buyer will get the download."))return}
+ else note=prompt("Short note for the buyer (optional)")||"";
+ try{await rpc("dev_confirm",{p_code:code,p_pid:pid,p_status:st,p_note:note.slice(0,200)});toast("Saved");sales();badge()}catch(e){toast("Failed: "+e.message)}}
+let MY={};
+function updForm(code){const r=MY[code];if(!r)return;const P=$("#pane");
+ P.innerHTML=HD+`<h2 style="margin-top:0">Update ${esc(r.name)}</h2><p class="d">Current version: v${esc(r.ver)}. Your update goes to the store owner for review. The current version stays live until the update is approved.</p>
+ <label>New version (example 1.1)<input id="u_ver" maxlength="12"></label>
+ <label>About the app (leave empty to keep the old text)<textarea id="u_desc" rows="3" maxlength="600"></textarea></label>
+ <label>New icon (optional)<input id="u_icon" type="file" accept="image/*"></label>
+ <label>New APK file (up to 50 MB)<input id="u_apk" type="file" accept=".apk,application/vnd.android.package-archive"></label>
+ <button class="btn big full" data-updgo="${esc(code)}"><span>Submit update</span></button>
+ <div class="note">The new APK must be signed with the same key as the old one and have a higher version code. Otherwise Android will not install it over the old version.</div>`;sheet(P)}
+async function submitUpd(code){const A=$("#u_apk").files[0],I=$("#u_icon").files[0],ver=$("#u_ver").value.trim();
+ if(!ver)return toast("Enter the new version");
+ if(!A||!/\.apk$/i.test(A.name))return toast("Choose the new APK file");
+ if(A.size>52428800)return toast("The APK is bigger than 50 MB");
+ const sp=document.querySelector("[data-updgo] span");sp.textContent="Uploading…";
+ try{const path=`upd-${Date.now()}${Math.random().toString(36).slice(2,6)}/${A.name.replace(/[^\w.\-]/g,"_")}`;
+  await up(path,A,p=>{sp.textContent=Math.round(p*100)+"%"});
+  let icon="";if(I){const ib=await square(I);if(ib)icon=await url64(ib)}
+  await api("/rest/v1/rpc/submit_update",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_code:code,p_ver:ver,p_descr:$("#u_desc").value.trim(),p_apk:pub(path)+"?download="+encodeURIComponent(A.name),p_size:A.size,p_fname:A.name,p_icon:icon})});
+  toast("Update submitted for review");mine()}
+ catch(e){sp.textContent="Submit update";toast("Failed: "+e.message)}}
+function addCode(){const v=$("#m_code").value.trim().toLowerCase();if(v.length<6)return toast("Enter the full code");setCodes([...codes(),v]);mine()}
+function alogin(){const P=$("#pane");
+ P.innerHTML=HD+`<h2 style="margin-top:0">Owner login</h2><label>Email<input id="l_mail" type="email" autocapitalize="off"></label><label>Password<input id="l_pass" type="password"></label><button class="btn big full" data-login><span>Login</span></button>`;sheet(P)}
+async function doLogin(){try{const r=await fetch(SB.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify({email:$("#l_mail").value.trim(),password:$("#l_pass").value})});const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||"Wrong email or password");setTok(j);review()}catch(e){toast("Login failed: "+e.message)}}
+let RV=[],tab="pending";
+async function review(t){tab=t||tab;if(!ok())return toast("Supabase is not set up yet");if(!tok())return alogin();const P=$("#pane");
+ P.innerHTML=HD+`<h2 style="margin-top:0">Review apps</h2><div class="chips tabs">${["pending","approved","rejected"].map(x=>`<button class="chip ${x==tab?"on":""}" data-tab="${x}">${ST[x]}</button>`).join("")}</div><div id="rl" class="d" style="margin-top:12px">Loading…</div>`;sheet(P);
+ try{RV=await api(`/rest/v1/apps?select=id,name,cat,ver,descr,size,apk,icon,dev,contact,status,note,t&status=eq.${tab}&order=t.desc`,{},true);
+  $("#rl").innerHTML=RV.length?RV.map(r=>{const a=norm({...r,iconUrl:r.icon,desc:r.descr}),own=(r.apk||"").startsWith(SB.url+"/storage/"),id=esc(r.id);
+   return `<div class="rv"><div class="ic" style="${grad(a)}">${ico(a)}</div><div class="t"><b>${a.name}</b><small>${a.dev} · ${esc(r.contact)}</small><small>${fmt(+r.size||0)} · v${a.ver} · ${a.cat}</small><small>${a.desc}</small>${own?`<a class="lk" href="${esc(r.apk)}" rel="noopener">Download to test (scan it first)</a>`:`<small style="color:#f87171">⚠ This file is not in your storage. Reject it.</small>`}
+   <div class="acts">${tab!="approved"?`<button style="background:var(--green);color:#052e16" data-act="approve" data-id="${id}">Approve</button>`:""}${tab!="rejected"?`<button style="background:none;border:1px solid #f87171;color:#f87171" data-act="reject" data-id="${id}">Reject</button>`:""}<button style="background:var(--panel2);color:var(--mute)" data-act="del" data-id="${id}">Delete</button></div></div></div>`}).join(""):"Nothing here."}
+ catch(e){$("#rl").textContent="Could not load: "+e.message;if(/JWT|401|permission/i.test(e.message)){try{localStorage.removeItem("vs_tok")}catch(x){}alogin()}}}
+const patch=(id,b)=>api("/rest/v1/apps?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(b)},true);
+async function act(k,id,quiet){const r=RV.find(x=>x.id==id);if(!r)return;
+ try{if(k=="approve"){if(!(r.apk||"").startsWith(SB.url+"/storage/"))return toast("This file is not in your storage. Reject it.");await patch(id,{status:"approved",note:null})}
+  else if(k=="reject"){const n=prompt("Reason for rejection (the developer will see this)")||"";await patch(id,{status:"rejected",note:n.slice(0,200)})}
+  else{await api("/rest/v1/apps?id=eq."+encodeURIComponent(id),{method:"DELETE"},true);const m=(r.apk||"").split("/public/apks/")[1];
+   if(m)await fetch(`${SB.url}/storage/v1/object/apks/${decodeURIComponent(m.split("?")[0])}`,{method:"DELETE",headers:{apikey:SB.key,Authorization:"Bearer "+tok()}}).catch(()=>{})}
+  toast("Done");load();if(!quiet)review()}
+ catch(e){toast("Failed: "+e.message)}}
+async function removeApp(id){const a=APPS.find(x=>x.id==id);if(!a)return;RV=[{id,apk:a.apk}];await act("del",id,true);$("#sheet").classList.remove("open")}
+const CATS=["All","Lifestyle","Tools","Jewellery","Business"];
+let cat="All",term="";
+const $=s=>document.querySelector(s);
+const grad=a=>`background:linear-gradient(135deg,${a.c[0]},${a.c[1]})`;
+const btn=(a,c="")=>a.price>0?`<button class="btn ${c}" data-buy="${a.id}"><span>₹${a.price}</span></button>`:btn0(a,c);
+const btn0=(a,c="")=>`<button class="btn ${c}" data-dl="${a.id}"><svg class="ring" viewBox="0 0 36 36"><circle class="rb" cx="18" cy="18" r="15"/><circle class="rf" cx="18" cy="18" r="15"/></svg><span>Install</span></button>`;
+function card(a,i){return `<div class="card" data-id="${a.id}" style="--i:${i}" tabindex="0"><div class="ic" style="${grad(a)}">${ico(a)}</div><div class="t"><b>${a.name}</b><small>${a.short}</small><div class="rate" style="${a.missing?"color:#f87171":""}">${a.missing?"APK file not found":(a.size||"Android app")+" · v"+a.ver}</div></div>${btn(a)}</div>`}
+const chips=$("#chips");chips.innerHTML='<div class="pill"></div>'+CATS.map(c=>`<button class="chip" data-cat="${c}">${c}</button>`).join("");
+function pill(){const on=chips.querySelector(`[data-cat="${cat}"]`),p=chips.querySelector(".pill");chips.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c==on));p.style.width=on.offsetWidth+"px";p.style.height=on.offsetHeight+"px";p.style.transform=`translateX(${on.offsetLeft}px)`}
+function render(){
+ const list=APPS.filter(a=>(cat=="All"||a.cat==cat)&&(a.name+a.en+a.short).toLowerCase().includes(term));
+ $("#grid").innerHTML=list.map(card).join("");
+ $("#empty").style.display=list.length?"none":"block";$("#empty").textContent=APPS.length?"No app found. Try another name.":"No apps yet. Please check back soon.";
+ $("#lh").textContent=cat=="All"?"All apps":cat;pill();
+}
+function hero(){const a=APPS[0];
+ $("#hero").innerHTML=a?`<div class="ic" data-id="${a.id}" style="${grad(a)}">${ico(a)}</div><div class="meta"><h1>${a.name}${a.en?`<br><span style="font-weight:600;font-size:.6em;color:var(--gold2)">${a.en}</span>`:""}</h1><p>${a.short}</p>${btn(a,"big")}</div>`:`<div class="meta"><h1>Your app store is ready</h1><p>Apps will appear here soon.</p>${ADMIN?`<button class="btn big" data-add><span>Add first app</span></button>`:""}</div>`}
+function open(id){const a=APPS.find(x=>x.id==id),P=$("#pane");if(!a)return;
+ const src=document.querySelector(`.card[data-id="${id}"] .ic`)||$("#hero .ic");
+ P.innerHTML=`<div class="grab"></div><button class="x" data-close>✕</button><div class="top"><div class="ic" style="${grad(a)}">${ico(a)}</div><div><h3>${a.name}</h3><p>${a.dev||"Mitra Store"} · ${a.cat}</p></div></div>
+ <div class="stats"><div><b>${a.size||"–"}</b><small>Size</small></div><div><b>v${a.ver}</b><small>Version</small></div><div><b>${a.cat}</b><small>Category</small></div><div><b>Android</b><small>Platform</small></div></div>
+ ${btn(a,"big full")}
+ ${a.desc?`<h2>About this app</h2><p class="d">${a.desc}</p>`:""}
+ <div class="note">Android only. After the download, open the APK and allow “Install from this source” when your phone asks. If Play Protect shows a warning, choose “Install anyway”.</div>
+ ${ADMIN?`<button class="rm" data-rm="${a.id}">Remove this app</button>`:""}`;
+ [...P.children].forEach((e,i)=>e.style.setProperty("--k",i));
+ const dst=P.querySelector(".top .ic"),f=src.getBoundingClientRect();
+ $("#sheet").classList.add("open");P.scrollTop=0;
+ const t=dst.getBoundingClientRect(),ty=t.top-P.offsetHeight*1.05;
+ const fl=src.cloneNode(true);Object.assign(fl.style,{position:"fixed",zIndex:80,margin:0,animation:"none",transformOrigin:"0 0",left:f.left+"px",top:f.top+"px",width:f.width+"px",height:f.height+"px",pointerEvents:"none"});
+ document.body.appendChild(fl);dst.style.opacity=0;
+ fl.animate([{transform:"none"},{transform:`translate(${t.left-f.left}px,${ty-f.top}px) scale(${t.width/f.width})`}],{duration:700,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"}).onfinish=()=>{dst.style.opacity=1;fl.remove()}}
+function dl(a,b){
+ if(b.classList.contains("busy"))return;
+ if(a.missing||!a.apk)return toast("APK file not found: "+a.apk);
+ navigator.vibrate&&navigator.vibrate(12);
+ b.classList.remove("done");b.classList.add("busy");
+ const f=b.querySelector(".rf"),s=b.querySelector("span");let n=0;
+ const t=setInterval(()=>{n=Math.min(100,n+Math.random()*12+6);f.style.strokeDashoffset=94.25*(1-n/100);
+  if(n>=100){clearInterval(t);setTimeout(()=>{b.classList.remove("busy");b.classList.add("done");s.textContent="Open";f.style.strokeDashoffset=94.25;
+   const u=a.blob?URL.createObjectURL(a.blob):a.apk,l=document.createElement("a");l.href=u;l.download=a.fname||(a.apk||"app.apk").split("/").pop();
+   document.body.appendChild(l);l.click();l.remove();if(a.blob)setTimeout(()=>URL.revokeObjectURL(u),60000)},250)}},110)}
+document.addEventListener("click",e=>{
+ const d=e.target.closest("[data-dl]");if(d){e.stopPropagation();dl(APPS.find(x=>x.id==d.dataset.dl),d);return}
+ if(e.target.closest("[data-add]")){form();return}
+ if(e.target.closest("[data-save]")){save();return}
+ if(e.target.closest("[data-login]")){doLogin();return}
+ const by=e.target.closest("[data-buy]");if(by){e.stopPropagation();buy(by.dataset.buy);return}
+ if(e.target.closest("[data-upi]")){location.href=upiLink(PA);return}
+ if(e.target.closest("[data-paid]")){paid();return}
+ if(e.target.closest("[data-copy]")){navigator.clipboard&&navigator.clipboard.writeText(PA.upi||UPI.id);toast("UPI ID copied");return}
+ const pc=e.target.closest("[data-price]");if(pc){priceForm(pc.dataset.price);return}
+ const pg=e.target.closest("[data-pricego]");if(pg){priceGo(pg.dataset.pricego);return}
+ if(e.target.closest("[data-saveupi]")){saveUpi();return}
+ if(e.target.closest("[data-sales]")){sales();return}
+ const sa=e.target.closest("[data-sact]");if(sa){sact(sa.dataset.sact,sa.dataset.pid,sa.dataset.code);return}
+ const ud=e.target.closest("[data-upd]");if(ud){updForm(ud.dataset.upd);return}
+ const ug=e.target.closest("[data-updgo]");if(ug){submitUpd(ug.dataset.updgo);return}
+ if(e.target.closest("[data-mine]")){mine();return}
+ if(e.target.closest("[data-review]")){review();return}
+ if(e.target.closest("[data-addcode]")){addCode();return}
+ const tb=e.target.closest("[data-tab]");if(tb){review(tb.dataset.tab);return}
+ const ac=e.target.closest("[data-act]");if(ac){if(ac.dataset.act=="del"&&!confirm("Delete this app and its file?"))return;act(ac.dataset.act,ac.dataset.id);return}
+ const rm=e.target.closest("[data-rm]");if(rm){if(confirm("Remove this app from the store?"))removeApp(rm.dataset.rm);return}
+ const c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;$("#grid").classList.remove("still");render();return}
+ if(e.target.closest("[data-close]")||e.target.id=="sheet"){$("#sheet").classList.remove("open");return}
+ const k=e.target.closest("[data-id]");if(k)open(k.dataset.id)});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")$("#sheet").classList.remove("open");if(e.key=="Enter"&&e.target.classList.contains("card"))open(e.target.dataset.id)});
+$("#q").addEventListener("input",e=>{term=e.target.value.toLowerCase().trim();$("#grid").classList.add("still");render()});
+render();hero();load();
+addEventListener("load",pill);
+document.addEventListener("pointermove",e=>{if(e.pointerType!="mouse")return;const c=e.target.closest&&e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*9+"deg");c.style.setProperty("--rx",-((e.clientY-r.top)/r.height-.5)*9+"deg")});
+document.addEventListener("pointerout",e=>{const c=e.target.closest&&e.target.closest(".card");if(c){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")}});
+addEventListener("scroll",()=>{const y=scrollY,h=$("#hero");h.style.transform=`translateY(${y*.18}px) scale(${Math.max(.88,1-y/2200)})`;h.style.opacity=Math.max(.25,1-y/520)},{passive:true});
+let sy=null,dy=0;const P=$("#pane"),S=$("#sheet");
+P.addEventListener("pointerdown",e=>{if(e.target.closest(".grab,.top")){sy=e.clientY;dy=0;P.style.transition="none";P.setPointerCapture(e.pointerId)}});
+P.addEventListener("pointermove",e=>{if(sy===null)return;dy=Math.max(0,e.clientY-sy);P.style.transform=`translateY(${dy}px)`;S.style.opacity=1-dy/650});
+const end=()=>{if(sy===null)return;sy=null;P.style.transition="";P.style.transform="";S.style.opacity="";if(dy>110)S.classList.remove("open")};
+P.addEventListener("pointerup",end);P.addEventListener("pointercancel",end);
+</script>
+</body>
+</html>
